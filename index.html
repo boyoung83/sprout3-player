@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d8439">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Sprout 3 듣기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for an 11-year-old: cheerful, calm, big targets
+   IDEA a seed tray: every chapter is a pot whose sprout grows as its tracks are heard
+   PICTURE the Book x Chapter garden of pots on a leaf-green field, tappable
+   COLOUR leaf green field, white ground, sunflower accent, terracotta pots
+   TYPE Jua display + Nunito / system Korean text
+   LAYOUT green band (title, garden, resume) then book tabs + chapter rows; player is a full-screen green sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a11);--ink:light-dark(#15301d,#e7f3e8);--soft:light-dark(#5b6f60,#a9bdac);--panel:light-dark(#eef7ea,#16261a);--line:light-dark(#d5e7cf,#24382a);--leaf:#1d8439;--deep:#11602a;--sun:#ffc21a;--pot:#d9643a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito","Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.pot:focus-visible,label.btn:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.h{font-family:"Jua","Nunito",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.1}
+.band{padding:20px max(4vw,16px)}
+.top{background:var(--leaf);color:#fff;padding-bottom:22px}
+.tbar{display:flex;align-items:center;gap:12px;max-width:980px;margin:0 auto}
+.tbar h1{margin:0;font-size:clamp(30px,7vw,44px);flex:1}
+.tbar small{display:block;font:600 15px/1.3 "Nunito",sans-serif;opacity:.85}
+.ib{width:48px;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff;flex:none}
+.ib svg{width:26px;height:26px}
+.garden{max-width:980px;margin:14px auto 0}
+.garden svg{display:block;width:100%;height:auto}
+.pot{cursor:pointer;outline:none}
+.pot .hit{fill:transparent}
+.pot:hover .hit,.pot.on .hit{fill:rgba(255,255,255,.13)}
+.pn{font:20px "Jua",sans-serif;fill:#fff;text-anchor:middle}
+.bl{font:14px "Nunito",sans-serif;font-weight:800;fill:#d9f2dc}
+.bn{font:34px "Jua",sans-serif;fill:#fff}
+.resume{max-width:980px;margin:16px auto 0;display:flex}
+.big{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;border-radius:18px;background:var(--sun);color:#3a2a00;padding:10px 18px;text-align:left;font-weight:800;font-size:17px;box-shadow:0 4px 0 #d79c00}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #d79c00}
+.big svg{width:30px;height:30px;flex:none}
+.big span{flex:1}
+.big b{display:block;font:20px/1.2 "Jua",sans-serif}
+main{max-width:980px;margin:0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{min-height:48px;padding:0 20px;border-radius:24px;border:2px solid var(--line);background:var(--bg);font:19px "Jua",sans-serif}
+.tab[aria-selected=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.chs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.ch{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:12px 14px;text-align:left;width:100%}
+.ch .no{width:52px;height:52px;border-radius:16px;background:var(--pot);color:#fff;display:grid;place-items:center;font:24px "Jua",sans-serif}
+.ch.full .no{background:var(--sun);color:#3a2a00}
+.ch .tt{font:20px/1.2 "Jua",sans-serif}
+.ch .sub{font-size:14px;color:var(--soft)}
+.meter{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--leaf);border-radius:4px}
+.ch .go{width:44px;height:44px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center}
+.ch .go svg{width:22px;height:22px}
+.foot{color:var(--soft);font-size:14px;margin:18px 0 6px}
+.setup{border:2px solid var(--line);background:var(--panel);border-radius:22px;padding:20px}
+.setup h2{margin:0 0 10px;font-size:clamp(24px,5vw,30px)}
+.setup ol{margin:0 0 16px;padding-left:22px}
+.setup li{margin:6px 0}
+.setup kbd{font:inherit;font-weight:800;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;border:0;background:var(--leaf);color:#fff;font:19px "Jua",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.note{font-size:14px;color:var(--soft);margin:12px 0 0}
+.prog{margin-top:14px}
+.prog .meter{height:14px;border-radius:7px}
+.err{color:#c62828;font-weight:800;margin-top:10px}
+.player{position:fixed;inset:0;background:var(--deep);color:#fff;display:flex;flex-direction:column;overflow-y:auto;z-index:5}
+.player[hidden],[hidden]{display:none!important}
+.pbar{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px)}
+.pk{font-size:15px;opacity:.85;font-weight:800}
+.pt{font:26px/1.1 "Jua",sans-serif}
+.stage{position:relative;width:min(70vw,300px,38svh);aspect-ratio:1;margin:6px auto 0;flex:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.rt{fill:none;stroke:rgba(255,255,255,.16);stroke-width:14}
+.rp{fill:none;stroke:var(--sun);stroke-width:14;stroke-linecap:round;transition:stroke .3s}
+.gap .rp{stroke:#8fe3a1}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.tn{font:clamp(64px,18vw,96px)/1 "Jua",sans-serif}
+.tof{font:20px "Jua",sans-serif;opacity:.8}
+.st{font-weight:800;font-size:16px;margin-top:4px;min-height:1.5em}
+.gap .st{color:#bff5c9}
+.ctl{display:flex;justify-content:center;align-items:center;gap:clamp(14px,6vw,36px);margin:16px 0 8px}
+.cb{width:68px;height:68px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+.cb svg{width:32px;height:32px}
+.cb.main{width:96px;height:96px;background:var(--sun);color:#3a2a00;box-shadow:0 5px 0 #d79c00}
+.cb.main:active{transform:translateY(3px);box-shadow:0 2px 0 #d79c00}
+.cb.main svg{width:46px;height:46px}
+.tg{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 16px}
+.tgl{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:23px;border:2px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-weight:800;font-size:15px}
+.tgl svg{width:20px;height:20px}
+.tgl[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;padding:18px max(4vw,16px) 28px;max-width:640px;width:100%;margin:0 auto}
+.chip{height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.22);background:transparent;color:#fff;font:18px "Jua",sans-serif}
+.chip.h1{background:rgba(143,227,161,.25);border-color:transparent}
+.chip.cur{background:var(--sun);color:#3a2a00;border-color:var(--sun)}
+.done{position:absolute;inset:0;background:rgba(10,58,24,.94);display:grid;place-content:center;text-align:center;padding:24px;gap:14px}
+.done svg{width:150px;height:150px;margin:0 auto}
+.done h2{margin:0;font-size:36px}
+.done .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.done .btn{background:var(--sun);color:#3a2a00}
+.done .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet .in{background:var(--bg);width:min(560px,100%);border-radius:22px 22px 0 0;padding:20px 20px 28px;display:grid;gap:10px}
+.sheet h2{margin:0 0 4px;font-size:26px}
+.sheet .btn{width:100%}
+.sheet .warn{background:#c62828}
+@media (prefers-reduced-motion:no-preference){.grow{animation:grow .7s ease-out}@keyframes grow{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="tbar">
+    <h1 class="h">Sprout 3<small>영어 듣기 정원 · 다 들으면 새싹이 자라요</small></h1>
+    <button class="ib" id="gear" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg></button>
+  </div>
+  <div class="garden" id="garden"></div>
+  <div class="resume" id="resumeWrap" hidden></div>
+</header>
+
+<main class="band">
+  <section class="setup" id="setup" hidden>
+    <h2 class="h">처음 한 번만, 음원을 넣어 주세요</h2>
+    <ol>
+      <li>크롬에서 학원이 보낸 드라이브 링크를 열고, 오른쪽 위 <kbd>⋮</kbd> 메뉴에서 <b>데스크톱 사이트</b>를 켜요.</li>
+      <li>위쪽 <b>Sprout 3</b> 폴더 이름 옆 <kbd>▾</kbd>를 누르고 <b>다운로드</b>를 누르면 zip 파일이 만들어져요. 용량이 크면 zip이 여러 개로 나뉠 수 있어요.</li>
+      <li>아래 버튼을 눌러 받은 zip 파일을 <b>모두</b> 골라요. 끝나면 zip 파일은 지워도 돼요.</li>
+    </ol>
+    <label class="btn" id="pickLbl"><input type="file" id="zipIn" accept=".zip,application/zip" multiple>zip 파일 고르기</label>
+    <div class="prog" id="prog" hidden><div class="meter"><i id="progBar" style="width:0"></i></div><div class="note" id="progTxt"></div></div>
+    <div class="err" id="err" hidden></div>
+    <p class="note">음원은 이 폰 안에만 저장돼요. 인터넷 서버로 올라가지 않아요. 크롬 메뉴의 <b>앱 설치</b>(또는 홈 화면에 추가)를 누르면 앱처럼 쓸 수 있어요.</p>
+  </section>
+
+  <section id="lib" hidden>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="chs" id="chs"></div>
+    <p class="foot" id="foot"></p>
+  </section>
+</main>
+
+<section class="player" id="player" hidden aria-label="플레이어">
+  <header class="pbar">
+    <button class="ib" id="back" aria-label="정원으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><div class="pk" id="pbook"></div><div class="pt" id="pch"></div></div>
+  </header>
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="rt"/><circle id="rp" cx="110" cy="110" r="96" class="rp" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 110 110)"/></svg>
+    <div class="rc"><div class="tn" id="tn">1</div><div class="tof" id="tof"></div><div class="st" id="st"></div></div>
+  </div>
+  <div class="ctl">
+    <button class="cb" id="prev" aria-label="이전"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button class="cb main" id="play" aria-label="재생"></button>
+    <button class="cb" id="next" aria-label="다음"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z"/></svg></button>
+  </div>
+  <div class="tg">
+    <button class="tgl" id="tRep" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>한 곡 반복</button>
+    <button class="tgl" id="tRate" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg><span id="rateTxt">속도 1배</span></button>
+    <button class="tgl" id="tSh" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>따라 말하기</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="done" id="done" hidden>
+    <svg viewBox="0 0 100 120" id="doneArt"></svg>
+    <h2 class="h" id="doneT">다 들었어요!</h2>
+    <p id="doneS" style="margin:0">새싹이 꽃을 피웠어요.</p>
+    <div class="row"><button class="btn" id="dNext">다음 Chapter</button><button class="btn ghost" id="dAgain">처음부터 다시</button><button class="btn ghost" id="dHome">정원으로</button></div>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="in">
+    <h2 class="h">설정</h2>
+    <label class="btn"><input type="file" id="zipIn2" accept=".zip,application/zip" multiple>zip 더 넣기 · 바꾸기</label>
+    <button class="btn ghost" id="clrHeard">들은 기록 지우기</button>
+    <button class="btn ghost" id="clrAll">음원 모두 지우기</button>
+    <button class="btn ghost" id="closeSheet">닫기</button>
+    <p class="note" id="stor"></p>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('sp3.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sp3.'+k,JSON.stringify(v))}catch(e){}}};
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.5v15l12-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>',skip:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z"/></svg>'};
+const RATES=[0.75,1,1.25];
+let db=null,lib=[],heard=new Set(LS.get('heard',[])),last=LS.get('last',null),opt=Object.assign({rate:1,rep:false,shadow:false},LS.get('opt',{})),curBook=null;
+
+//ZIP-START
+const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg'};
+const mimeOf=n=>MIME[(n.split('.').pop()||'').toLowerCase()]||'audio/mpeg';
+async function readZip(file){
+  const size=file.size,tl=Math.min(size,65557);
+  const tail=new DataView(await file.slice(size-tl).arrayBuffer());
+  let e=-1;for(let i=tl-22;i>=0;i--){if(tail.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('zip 파일이 아니거나 손상됐어요');
+  let count=tail.getUint16(e+10,true),cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);
+  if(cdOff===0xFFFFFFFF||count===0xFFFF||cdSize===0xFFFFFFFF){
+    const lp=e-20;
+    if(lp>=0&&tail.getUint32(lp,true)===0x07064b50){const zo=Number(tail.getBigUint64(lp+8,true));const z=new DataView(await file.slice(zo,zo+56).arrayBuffer());count=Number(z.getBigUint64(32,true));cdSize=Number(z.getBigUint64(40,true));cdOff=Number(z.getBigUint64(48,true))}
+  }
+  const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer());
+  const dec=new TextDecoder('utf-8'),out=[];let p=0;
+  for(let n=0;n<count&&p+46<=cd.byteLength;n++){
+    if(cd.getUint32(p,true)!==0x02014b50)break;
+    const method=cd.getUint16(p+10,true),nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);
+    let comp=cd.getUint32(p+20,true),off=cd.getUint32(p+42,true);const usz=cd.getUint32(p+24,true);
+    const name=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+    if(comp===0xFFFFFFFF||off===0xFFFFFFFF||usz===0xFFFFFFFF){
+      let q=p+46+nl;const end=q+xl;
+      while(q+4<=end){const id=cd.getUint16(q,true),sz=cd.getUint16(q+2,true);if(id===1){let r=q+4;if(usz===0xFFFFFFFF)r+=8;if(comp===0xFFFFFFFF){comp=Number(cd.getBigUint64(r,true));r+=8}if(off===0xFFFFFFFF)off=Number(cd.getBigUint64(r,true));break}q+=4+sz}
+    }
+    out.push({name,method,comp,off});
+    p+=46+nl+xl+cl;
+  }
+  return out;
+}
+async function entryBlob(file,en){
+  const h=new DataView(await file.slice(en.off,en.off+30).arrayBuffer());
+  const start=en.off+30+h.getUint16(26,true)+h.getUint16(28,true);
+  const raw=file.slice(start,start+en.comp),type=mimeOf(en.name);
+  if(en.method===0)return new Blob([raw],{type});
+  if(en.method===8){
+    if(typeof DecompressionStream==='undefined')throw new Error('이 브라우저는 압축 풀기를 못 해요. 크롬에서 열어 주세요');
+    const b=await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    return new Blob([b],{type});
+  }
+  throw new Error('지원하지 않는 압축 방식이에요');
+}
+function parsePath(name){
+  const seg=name.split('/').filter(Boolean),file=seg.pop()||name;let b=null,c=null;
+  for(const s of seg){let m=s.match(/book\s*0*(\d+)/i);if(m)b=+m[1];m=s.match(/(?:chapter|ch\.?|unit)\s*0*(\d+)/i);if(m)c=+m[1]}
+  if(c==null){const m=seg.length&&seg[seg.length-1].match(/(\d+)/);c=m?+m[1]:1}
+  if(b==null){const s=seg[seg.length-2];const m=s&&s.match(/(\d+)/);b=m?+m[1]:1}
+  const tm=file.match(/(\d+)/);
+  return {b,c,t:tm?+tm[1]:0,file};
+}
+//ZIP-END
+
+function openDB(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('sprout3',1)}catch(e){rej(e);return}r.onupgradeneeded=()=>{r.result.createObjectStore('audio');r.result.createObjectStore('meta')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode),q=fn(t.objectStore(store));let v;if(q)q.onsuccess=()=>v=q.result;t.oncomplete=()=>res(v);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+
+const books=()=>[...new Set(lib.map(x=>x.b))].sort((a,b)=>a-b);
+const chaps=b=>[...new Set(lib.filter(x=>x.b===b).map(x=>x.c))].sort((a,b)=>a-b);
+const tracks=(b,c)=>lib.filter(x=>x.b===b&&x.c===c);
+const prog=(b,c)=>{const t=tracks(b,c);return{h:t.filter(x=>heard.has(x.id)).length,n:t.length}};
+const stageOf=({h,n})=>!n||!h?0:h>=n?3:h/n<.5?1:2;
+
+function plant(s){
+  if(s===0)return'<ellipse cx="50" cy="63" rx="8" ry="5" fill="#8a5a33"/>';
+  const top=s===1?50:s===2?34:24;
+  let g=`<path d="M50 70 Q48 ${(70+top)/2} 50 ${top}" stroke="#2fa84a" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  const leaf=(y,w)=>`<path d="M50 ${y} Q${50-w} ${y-14} ${50-w*1.5} ${y-3} Q${50-w*.8} ${y+5} 50 ${y}Z" fill="#7ad96f"/><path d="M50 ${y} Q${50+w} ${y-14} ${50+w*1.5} ${y-3} Q${50+w*.8} ${y+5} 50 ${y}Z" fill="#4fb64f"/>`;
+  g+=leaf(58,12);
+  if(s>=2)g+=leaf(top+8,s===3?13:10);
+  if(s===3){let p='';for(let k=0;k<8;k++)p+=`<ellipse cx="50" cy="${top-12}" rx="5.5" ry="9" fill="#ffc21a" transform="rotate(${k*45} 50 ${top})"/>`;g+=p+`<circle cx="50" cy="${top}" r="7" fill="#8a4b14"/><circle cx="48" cy="${top-2}" r="2" fill="#b0702e"/>`}
+  return g;
+}
+function pot(x,y,b,c,s,on,click){
+  return `<g class="pot${on?' on':''}" transform="translate(${x},${y})"${click?` data-b="${b}" data-c="${c}" tabindex="0" role="button" aria-label="Book ${b} Chapter ${c}"`:''}>
+  <rect class="hit" x="4" y="2" width="92" height="110" rx="14"/>
+  <ellipse cx="50" cy="106" rx="30" ry="4.5" fill="rgba(0,0,0,.2)"/>${plant(s)}
+  <path d="M26 72 L74 72 L68 103 Q50 107 32 103Z" fill="#d9643a"/><path d="M61 72 L74 72 L68 103 Q64 104.5 60 105Z" fill="#b94e29"/>
+  <rect x="21" y="63" width="58" height="11" rx="3.5" fill="#e8794c"/><rect x="23" y="63.5" width="54" height="3" rx="1.5" fill="#f6a57d"/>
+  <text x="50" y="96" class="pn">${c}</text></g>`;
+}
+function drawGarden(){
+  const real=lib.length>0,bs=real?books():[1,2,3];
+  const cols=Math.max(5,...bs.map(b=>real?chaps(b).length:5));const LW=66,RH=120;
+  let g='';
+  bs.forEach((b,r)=>{
+    const y=r*RH+6;
+    g+=`<text x="6" y="${y+58}" class="bl">Book</text><text x="8" y="${y+94}" class="bn">${b}</text>`;
+    const cs=real?chaps(b):[1,2,3,4,5];
+    cs.forEach((c,i)=>{const s=real?stageOf(prog(b,c)):i===0?2:i===1?1:0;g+=pot(LW+i*100,y,b,c,s,real&&last&&last.b===b&&last.c===c,real)});
+  });
+  $('#garden').innerHTML=`<svg viewBox="0 0 ${LW+cols*100} ${bs.length*RH+8}" role="img" aria-label="Book과 Chapter별 새싹 정원">${g}</svg>`;
+}
+function drawResume(){
+  const w=$('#resumeWrap');
+  if(!lib.length||!last||!tracks(last.b,last.c).length){w.hidden=true;return}
+  w.hidden=false;
+  w.innerHTML=`<button class="big" id="resume">${IC.play}<span><b>이어 듣기</b>Book ${esc(last.b)} · Chapter ${esc(last.c)} · ${esc(last.t+1)}번부터</span></button>`;
+  $('#resume').onclick=()=>openChapter(last.b,last.c,last.t);
+}
+function drawLib(){
+  const has=lib.length>0;$('#setup').hidden=has;$('#lib').hidden=!has;
+  drawGarden();drawResume();
+  if(!has)return;
+  const bs=books();if(!bs.includes(curBook))curBook=last&&bs.includes(last.b)?last.b:bs[0];
+  $('#tabs').innerHTML=bs.map(b=>`<button class="tab" role="tab" data-book="${b}" aria-selected="${b===curBook}">Book ${b}</button>`).join('');
+  $('#chs').innerHTML=chaps(curBook).map(c=>{const p=prog(curBook,c);const pct=p.n?Math.round(p.h/p.n*100):0;
+    return `<button class="ch${p.h>=p.n?' full':''}" data-b="${curBook}" data-c="${c}"><span class="no">${c}</span><span><span class="tt">Chapter ${c}</span><span class="sub">${p.h>=p.n?'다 들었어요!':`${p.n}개 중 ${p.h}개 들음`}</span><span class="meter"><i style="width:${pct}%"></i></span></span><span class="go">${IC.play}</span></button>`}).join('');
+  $('#foot').textContent=`음원 ${lib.length}개 · Book ${bs.length}권 · 이 폰에 저장됨`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-book]');if(t){curBook=+t.dataset.book;drawLib();return}
+  const p=e.target.closest('.pot[data-b],.ch[data-b]');if(p){const b=+p.dataset.b,c=+p.dataset.c;curBook=b;openChapter(b,c,firstUnheard(b,c))}
+});
+document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.closest('.pot[data-b]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+function firstUnheard(b,c){const t=tracks(b,c);if(last&&last.b===b&&last.c===c&&last.t<t.length)return last.t;const i=t.findIndex(x=>!heard.has(x.id));return i<0?0:i}
+
+async function importZips(files){
+  if(!files.length)return;
+  $('#sheet').hidden=true;$('#setup').hidden=false;$('#lib').hidden=true;$('#err').hidden=true;$('#prog').hidden=false;$('#pickLbl').hidden=true;
+  const map=new Map(lib.map(x=>[x.id,x]));let added=0;
+  try{
+    for(const f of files){
+      $('#progTxt').textContent=`${f.name} 여는 중…`;
+      const ents=(await readZip(f)).filter(x=>/\.(mp3|m4a|wav|ogg)$/i.test(x.name)&&!/(^|\/)(__MACOSX|\._)/.test(x.name));
+      for(let i=0;i<ents.length;i++){
+        const en=ents[i],info=parsePath(en.name),id=`${info.b}/${info.c}/${info.t}/${info.file}`;
+        $('#progTxt').textContent=`Book ${info.b} · Chapter ${info.c} · ${info.file} 넣는 중 (${i+1}/${ents.length})`;
+        $('#progBar').style.width=Math.round((i+1)/ents.length*100)+'%';
+        const blob=await entryBlob(f,en);await tx('audio','readwrite',s=>s.put(blob,id));
+        map.set(id,{id,b:info.b,c:info.c,t:info.t,f:info.file});added++;
+      }
+    }
+    if(!added)throw new Error('zip 안에서 mp3 파일을 찾지 못했어요. Sprout 3 폴더를 받은 zip인지 확인해 주세요');
+    lib=[...map.values()].sort((x,y)=>x.b-y.b||x.c-y.c||x.t-y.t||x.f.localeCompare(y.f));
+    await tx('meta','readwrite',s=>s.put(lib,'library'));
+    try{await navigator.storage?.persist?.()}catch(e){}
+    $('#prog').hidden=true;$('#pickLbl').hidden=false;drawLib();
+  }catch(err){
+    $('#prog').hidden=true;$('#pickLbl').hidden=false;$('#err').hidden=false;$('#err').textContent=err.message||'음원을 넣지 못했어요';
+    if(added){lib=[...map.values()].sort((x,y)=>x.b-y.b||x.c-y.c||x.t-y.t);try{await tx('meta','readwrite',s=>s.put(lib,'library'))}catch(e){}}
+  }
+}
+$('#zipIn').onchange=e=>{importZips([...e.target.files]);e.target.value=''};
+$('#zipIn2').onchange=e=>{importZips([...e.target.files]);e.target.value=''};
+
+/* player */
+const au=new Audio();au.preload='auto';
+let P={b:0,c:0,list:[],i:0},url=null,gap=null;
+function setOptUI(){
+  $('#tRep').setAttribute('aria-pressed',opt.rep);$('#tSh').setAttribute('aria-pressed',opt.shadow);
+  $('#tRate').setAttribute('aria-pressed',opt.rate!==1);$('#rateTxt').textContent=`속도 ${opt.rate}배`;
+  au.defaultPlaybackRate=au.playbackRate=opt.rate;LS.set('opt',opt);
+}
+function fmt(s){s=Math.max(0,Math.floor(s||0));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function ring(f){$('#rp').setAttribute('stroke-dasharray',`${Math.max(0,Math.min(100,f*100))} 100`)}
+function drawPlayer(){
+  const n=P.list.length;
+  $('#pbook').textContent=`Book ${P.b}`;$('#pch').textContent=`Chapter ${P.c}`;
+  $('#tn').textContent=P.i+1;$('#tof').textContent=`/ ${n}`;
+  $('#chips').innerHTML=P.list.map((x,i)=>`<button class="chip${heard.has(x.id)?' h1':''}${i===P.i?' cur':''}" data-i="${i}" aria-label="${i+1}번">${i+1}</button>`).join('');
+  drawBtn();
+}
+function drawBtn(){
+  const b=$('#play');
+  if(gap){b.innerHTML=IC.skip;b.setAttribute('aria-label','건너뛰기');return}
+  const playing=!au.paused&&!au.ended;b.innerHTML=playing?IC.pause:IC.play;b.setAttribute('aria-label',playing?'일시정지':'재생');
+  $('#st').textContent=playing?`듣는 중 · ${fmt(au.currentTime)} / ${fmt(au.duration)}`:au.currentTime>0?'잠깐 멈춤':'누르면 시작해요';
+}
+function clearGap(){if(gap){clearInterval(gap.id);gap=null;$('#stage').classList.remove('gap')}}
+function startGap(){
+  const len=Math.min(25,Math.max(3,(au.duration||5)/opt.rate)),t0=Date.now();
+  $('#stage').classList.add('gap');
+  gap={id:setInterval(()=>{const left=len-(Date.now()-t0)/1000;ring(left/len);$('#st').textContent=`따라 말해 보세요 · ${Math.ceil(Math.max(0,left))}`;if(left<=0){clearGap();advance()}},100)};
+  drawBtn();
+}
+async function loadTrack(i,play){
+  clearGap();$('#done').hidden=true;
+  P.i=Math.max(0,Math.min(i,P.list.length-1));const tr=P.list[P.i];if(!tr)return;
+  let blob=null;try{blob=await tx('audio','readonly',s=>s.get(tr.id))}catch(e){}
+  if(!blob){$('#st').textContent='음원이 없어요. 설정에서 다시 넣어 주세요';return}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);au.src=url;au.defaultPlaybackRate=au.playbackRate=opt.rate;
+  last={b:P.b,c:P.c,t:P.i};LS.set('last',last);ring(0);drawPlayer();setMeta();
+  if(play){try{await au.play()}catch(e){}}drawBtn();
+}
+function openChapter(b,c,i){
+  P={b,c,list:tracks(b,c),i:0};if(!P.list.length)return;
+  $('#player').hidden=false;if(location.hash!=='#player'){try{location.hash='player'}catch(e){}}
+  loadTrack(i||0,true);
+}
+function closePlayer(){au.pause();clearGap();$('#player').hidden=true;drawLib()}
+function advance(){
+  if(opt.rep){au.currentTime=0;au.play().catch(()=>{});return}
+  if(P.i<P.list.length-1)loadTrack(P.i+1,true);else finish();
+}
+function finish(){
+  const p=prog(P.b,P.c),cs=chaps(P.b),nx=cs[cs.indexOf(P.c)+1];
+  const full=p.h>=p.n;
+  $('#doneArt').innerHTML=`<g class="grow" style="transform-origin:50% 100%">${plant(full?3:2)}<path d="M26 72 L74 72 L68 103 Q50 107 32 103Z" fill="#d9643a"/><rect x="21" y="63" width="58" height="11" rx="3.5" fill="#e8794c"/></g>`;
+  $('#doneT').textContent=full?`Chapter ${P.c} 완료!`:'끝까지 왔어요!';
+  $('#doneS').textContent=full?'새싹이 꽃을 피웠어요.':`아직 안 들은 트랙이 ${p.n-p.h}개 있어요.`;
+  $('#dNext').hidden=nx==null;$('#dNext').onclick=()=>openChapter(P.b,nx,0);
+  $('#done').hidden=false;drawBtn();
+}
+$('#dAgain').onclick=()=>loadTrack(0,true);
+$('#dHome').onclick=()=>history.length>1&&location.hash==='#player'?history.back():closePlayer();
+au.addEventListener('timeupdate',()=>{if(!gap&&au.duration){ring(au.currentTime/au.duration);drawBtn()}});
+au.addEventListener('play',drawBtn);au.addEventListener('pause',drawBtn);
+au.addEventListener('ended',()=>{
+  const tr=P.list[P.i];if(tr){heard.add(tr.id);LS.set('heard',[...heard])}
+  ring(1);drawPlayer();
+  if(opt.shadow)startGap();else advance();
+});
+$('#play').onclick=()=>{
+  if(gap){clearGap();advance();return}
+  if(!$('#done').hidden){loadTrack(0,true);return}
+  if(au.paused)au.play().catch(()=>{});else au.pause();
+};
+function prev(){if(!gap&&au.currentTime>3){au.currentTime=0;return}loadTrack(P.i-1,true)}
+function next(){if(P.i<P.list.length-1)loadTrack(P.i+1,true);else{clearGap();au.pause();finish()}}
+$('#prev').onclick=prev;$('#next').onclick=next;
+$('#chips').onclick=e=>{const c=e.target.closest('.chip');if(c)loadTrack(+c.dataset.i,true)};
+$('#tRep').onclick=()=>{opt.rep=!opt.rep;setOptUI()};
+$('#tSh').onclick=()=>{opt.shadow=!opt.shadow;if(!opt.shadow&&gap){clearGap();advance()}setOptUI()};
+$('#tRate').onclick=()=>{opt.rate=RATES[(RATES.indexOf(opt.rate)+1)%RATES.length];setOptUI()};
+$('#back').onclick=()=>location.hash==='#player'?history.back():closePlayer();
+window.addEventListener('hashchange',()=>{if(location.hash!=='#player'&&!$('#player').hidden)closePlayer()});
+function setMeta(){
+  try{if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:`${P.i+1}번 트랙`,artist:`Book ${P.b} · Chapter ${P.c}`,album:'Sprout 3'})}catch(e){}
+}
+try{const ms=navigator.mediaSession;ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('previoustrack',prev);ms.setActionHandler('nexttrack',next)}catch(e){}
+
+/* settings */
+function twoTap(btn,label,fn){let armed=false,t;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='정말요? 한 번 더 누르면 지워져요';btn.classList.add('warn');t=setTimeout(()=>{armed=false;btn.textContent=label;btn.classList.remove('warn')},4000);return}clearTimeout(t);armed=false;btn.textContent=label;btn.classList.remove('warn');fn()}}
+$('#gear').onclick=async()=>{$('#sheet').hidden=false;try{const e=await navigator.storage.estimate();$('#stor').textContent=`이 폰에 저장된 음원: 약 ${Math.round((e.usage||0)/1048576)}MB`}catch(e){$('#stor').textContent=''}};
+$('#closeSheet').onclick=()=>$('#sheet').hidden=true;
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
+twoTap($('#clrHeard'),'들은 기록 지우기',()=>{heard=new Set();last=null;LS.set('heard',[]);LS.set('last',null);$('#sheet').hidden=true;drawLib()});
+twoTap($('#clrAll'),'음원 모두 지우기',async()=>{try{await tx('audio','readwrite',s=>s.clear());await tx('meta','readwrite',s=>s.clear())}catch(e){}lib=[];heard=new Set();last=null;LS.set('heard',[]);LS.set('last',null);$('#sheet').hidden=true;drawLib()});
+
+(async()=>{
+  setOptUI();
+  if(location.hash==='#player'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}
+  try{db=await openDB();lib=(await tx('meta','readonly',s=>s.get('library')))||[]}catch(e){$('#err').hidden=false;$('#err').textContent='이 브라우저에서는 저장 공간을 쓸 수 없어요. 크롬에서 열어 주세요'}
+  drawLib();
+})();
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+</script>
+</body>
+</html>
