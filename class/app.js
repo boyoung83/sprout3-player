@@ -179,7 +179,7 @@ function fmtPassage(s){
 }
 async function listenView(u,pane){
   const list=tracks(u),ph=photos[u]||[],P=passages[u];
-  let mode=LS.get('lmode','pic');if(mode==='txt'&&!P)mode='pic';
+  let mode=LS.get('lmode',CFG.listenMode||'pic');if(mode==='txt'&&!P)mode='pic';if(mode==='pic'&&!ph.length&&P)mode='txt';
   const urls=[];
   for(const k of ph){try{const b=await tx('photos','readonly',s=>s.get(k));if(b)urls.push(URL.createObjectURL(b))}catch(e){}}
   cleanup.push(()=>urls.forEach(x=>URL.revokeObjectURL(x)));
@@ -209,7 +209,7 @@ async function listenView(u,pane){
       stage.innerHTML=`<div class="ptxt" id="ptxt"><h2>${fmtPassage(P.t)}</h2>${P.p.map(x=>`<p>${fmtPassage(x)}</p>`).join('')}
        ${P.d&&P.d.length?`<div class="dlg">${P.d.map((x,i)=>`<div><b>${'AB'[i%2]}:</b><span>${fmtPassage(x)}</span></div>`).join('')}</div>`:''}</div>`;
       const t=$('#ptxt');
-      const fit=()=>{let lo=9,hi=40;for(let k=0;k<14;k++){const m=(lo+hi)/2;t.style.fontSize=m+'px';if(t.scrollHeight<=t.clientHeight&&t.scrollWidth<=t.clientWidth)lo=m;else hi=m}t.style.fontSize=(lo*0.97)+'px'};
+      const fit=()=>{let lo=9,hi=40;for(let k=0;k<14;k++){const m=(lo+hi)/2;t.style.fontSize=m+'px';if(t.scrollHeight<=t.clientHeight&&t.scrollWidth<=t.clientWidth)lo=m;else hi=m}const mf=CFG.minFont||9;t.style.fontSize=Math.max(mf,lo*0.97)+'px'};
       fit();ro=new ResizeObserver(()=>fit());ro.observe(stage);
       try{document.fonts.ready.then(()=>{if(t.isConnected)fit()});document.fonts.addEventListener('loadingdone',()=>{if(t.isConnected)fit()})}catch(e){}
       for(const ms of[150,600,1500])setTimeout(()=>{if(t.isConnected)fit()},ms);
@@ -398,7 +398,7 @@ function exam(u,pane,mode,only){
 }
 
 /* ---------- parent ---------- */
-function allUnits(){const s=new Set([...units('L'),...units('C'),...units('X')]);for(let k=1;k<=8;k++)s.add('L'+k);for(let k=1;k<=3;k++)s.add('C'+k);return[...s].sort((a,b)=>a[0]===b[0]?parseInt(a.slice(1))-parseInt(b.slice(1)):a<b?1:-1)}
+function allUnits(){const s=new Set([...units('L'),...units('C'),...units('X')]);for(let k=1;k<=8;k++)s.add('L'+k);if(Object.keys(CT).length)for(let k=1;k<=3;k++)s.add('C'+k);return[...s].sort((a,b)=>a[0]===b[0]?parseInt(a.slice(1))-parseInt(b.slice(1)):a<b?1:-1)}
 function renderParent(){
   const us=allUnits(),Ls=us.filter(u=>u[0]==='L');
   const opt=(arr,sel)=>arr.map(u=>`<option value="${u}"${u===sel?' selected':''}>${esc(unitName(u))}${unitTitle(u)?' · '+esc(unitTitle(u)):''}</option>`).join('');

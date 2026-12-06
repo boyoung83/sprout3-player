@@ -87,11 +87,11 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .stage .pgn button{width:40px;height:40px;background:rgba(0,0,0,.35)}
 .stage .nob{height:100%}
 .ptxt{position:absolute;inset:0;overflow:auto;padding:.8em 1em;background:#fff;color:#1f2a22;font-family:"Nunito","Pretendard",sans-serif;line-height:1.45}
-.ptxt h2{font:1.35em/1.15 "Jua",sans-serif;color:#3f8a2c;margin:0 0 .5em}
+.ptxt h2{font:1.35em/1.15 "Jua",sans-serif;color:#d6457f;margin:0 0 .5em}
 .ptxt p{margin:0 0 .6em}
-.ptxt mark{background:#d4efc0;color:inherit;border-radius:.25em;box-shadow:0 0 0 .12em #d4efc0}
-.ptxt .dlg{background:#eef7e7;border-radius:.8em;padding:.5em .8em;font-size:.88em}
-.ptxt .dlg div{display:flex;gap:.5em}.ptxt .dlg b{color:#3f8a2c}
+.ptxt mark{background:#f8d4e4;color:inherit;border-radius:.25em;box-shadow:0 0 0 .12em #f8d4e4}
+.ptxt .dlg{background:#fbe8f0;border-radius:.8em;padding:.5em .8em;font-size:.88em}
+.ptxt .dlg div{display:flex;gap:.5em}.ptxt .dlg b{color:#d6457f}
 #app.fit .trk{padding:8px 0 2px;flex:none}
 #app.fit .bar,#app.fit .ctl{flex:none}
 #app.fit .ctl{margin-top:8px}
